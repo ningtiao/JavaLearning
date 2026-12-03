@@ -1,0 +1,13 @@
+# 复制这个文件为 db.properties，填入自己的密码后使用。
+#   cp db.properties.example db.properties
+# db.properties 已经加进 .gitignore，不会被提交。
+
+# URL 参数说明见文档第 12.2 节。几个要点：
+#   sslMode=DISABLED            —— 取代已废弃的 useSSL=false。生产环境应改成 REQUIRED
+#   allowPublicKeyRetrieval     —— caching_sha2_password 首次认证需要。只在本地开发开
+#   connectionTimeZone          —— 取代已废弃的 serverTimezone
+#   rewriteBatchedStatements    —— 不开这个，addBatch 几乎没有加速（第 18 节）
+jdbc.url=jdbc:mysql://127.0.0.1:3306/java_basics?sslMode=DISABLED&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&connectionTimeZone=Asia/Shanghai&rewriteBatchedStatements=true&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&useServerPrepStmts=true&connectTimeout=3000&socketTimeout=30000
+
+jdbc.username=root
+jdbc.password=在这里填你的密码

@@ -1,0 +1,9 @@
+# 真实数据库配置（含密码），绝对不要提交
+db.properties
+
+# 手动下载的第三方 jar，不入库。下载方式见 lib/README.md
+lib/*.jar
+
+# 编译产物
+build/
+*.class

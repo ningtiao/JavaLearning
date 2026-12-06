@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserMapper">
+
+    <!-- 第 7 节：复用列清单 -->
+    <sql id="baseColumns">id, user_name, age, dept_id, create_time</sql>
+
+    <!-- ========== 第 3 节：CRUD ========== -->
+    <select id="findById" resultType="User">
+        select <include refid="baseColumns"/>
+        from t_user
+        where id = #{id}
+    </select>
+
+    <!-- 不加 @Param 的多参数，只能用 param1/param2（或 arg0/arg1） -->
+    <select id="findByAgeRange" resultType="User">
+        select id, user_name, age from t_user
+        where age between #{param1} and #{param2}
+        order by age
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into t_user (user_name, age, dept_id)
+        values (#{userName}, #{age}, #{deptId})
+    </insert>
+
+    <update id="updateAge">
+        update t_user set age = #{age} where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from t_user where id = #{id}
+    </delete>
+
+    <!-- ========== 第 4 节：#{} 与 ${} ========== -->
+    <select id="findByName" resultType="User">
+        select id, user_name, age from t_user
+        where user_name = #{name}
+    </select>
+
+    <!-- ⚠ 反面教材：仅用于演示注入，生产代码不要这样写 -->
+    <select id="findByNameUnsafe" resultType="User">
+        select id, user_name, age from t_user
+        where user_name = '${name}'
+    </select>
+
+    <!-- ${} 的合法用途：动态列名，调用侧必须做白名单校验 -->
+    <select id="findOrderBy" resultType="User">
+        select id, user_name, age from t_user
+        order by ${column} desc
+    </select>
+
+    <!-- ========== 第 5 节：resultMap ========== -->
+    <resultMap id="userMap" type="User">
+        <id     property="id"         column="id"/>
+        <result property="userName"   column="user_name"/>
+        <result property="age"        column="age"/>
+        <result property="deptId"     column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findByIdWithResultMap" resultMap="userMap">
+        select <include refid="baseColumns"/> from t_user where id = #{id}
+    </select>
+
+    <!-- ========== 第 6 节：一对一 association ========== -->
+    <resultMap id="userWithDept" type="User">
+        <id     property="id"       column="id"/>
+        <result property="userName" column="user_name"/>
+        <result property="age"      column="age"/>
+        <association property="dept" javaType="Dept">
+            <id     property="id"   column="d_id"/>
+            <result property="name" column="d_name"/>
+        </association>
+    </resultMap>
+
+    <!-- JOIN 后列名容易重名，一定要起别名 -->
+    <select id="findWithDept" resultMap="userWithDept">
+        select u.id, u.user_name, u.age,
+               d.id as d_id, d.name as d_name
+        from t_user u
+        left join t_dept d on u.dept_id = d.id
+        where u.id = #{id}
+    </select>
+
+    <select id="findByDeptId" resultType="User">
+        select id, user_name, age, dept_id from t_user where dept_id = #{deptId}
+    </select>
+
+    <!-- ========== 第 7 节：动态 SQL ========== -->
+    <select id="search" resultType="User">
+        select id, user_name, age, dept_id from t_user
+        <where>
+            <if test="name != null and name != ''">
+                and user_name like concat('%', #{name}, '%')
+            </if>
+            <if test="minAge != null">
+                and age &gt;= #{minAge}
+            </if>
+            <if test="deptId != null">
+                and dept_id = #{deptId}
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <update id="updateSelective">
+        update t_user
+        <set>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="findByIds" resultType="User">
+        select id, user_name, age from t_user
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="batchInsert">
+        insert into t_user (user_name, age, dept_id) values
+        <foreach collection="list" item="u" separator=",">
+            (#{u.userName}, #{u.age}, #{u.deptId})
+        </foreach>
+    </insert>
+
+    <select id="findByType" resultType="User">
+        select id, user_name, age from t_user
+        <where>
+            <choose>
+                <when test="type == 1">and age &lt; 18</when>
+                <when test="type == 2">and age between 18 and 60</when>
+                <otherwise>and age &gt; 60</otherwise>
+            </choose>
+        </where>
+        order by id
+    </select>
+
+    <select id="findAll" resultType="User">
+        select <include refid="baseColumns"/> from t_user order by id
+    </select>
+
+    <!-- 不想建实体时可以直接返回 Map -->
+    <select id="countByDept" resultType="map">
+        select dept_id, count(*) as cnt
+        from t_user
+        group by dept_id
+        order by dept_id
+    </select>
+</mapper>

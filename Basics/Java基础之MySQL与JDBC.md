@@ -1645,7 +1645,7 @@ jdbc:mysql://127.0.0.1:3306/java_basics?sslMode=DISABLED&allowPublicKeyRetrieval
 ```java
 // ✗ 别这样 —— 提交到 git 就泄露了，而且改配置要重新编译
 String url = "jdbc:mysql://127.0.0.1:3306/java_basics";
-String password = "Root@sp2026";
+String password = "你的密码";   // 连反面示例里也别填真实密码
 ```
 
 放到配置文件里，配置文件加进 `.gitignore`，仓库里只提交一份不含真实密码的 `.example`：

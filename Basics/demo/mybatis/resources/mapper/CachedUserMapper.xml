@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CachedUserMapper">
+
+    <!-- 二级缓存：作用域是这个 namespace，跨 SqlSession 共享
+         readOnly="true" 直接返回缓存里的同一个实例（快，但调用方不能改它）
+         readOnly="false" 会序列化副本，此时实体必须实现 Serializable -->
+    <cache eviction="LRU" flushInterval="60000" size="512" readOnly="true"/>
+
+    <select id="findById" resultType="User">
+        select id, user_name, age, dept_id from t_user where id = #{id}
+    </select>
+
+    <!-- 任何写操作默认 flushCache="true"，会清掉本 namespace 的二级缓存 -->
+    <update id="updateAge">
+        update t_user set age = #{age} where id = #{id}
+    </update>
+</mapper>

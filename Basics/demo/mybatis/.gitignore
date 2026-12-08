@@ -1,0 +1,5 @@
+# 手动下载的第三方 jar，不入库。下载方式见 README.md
+lib/*.jar
+# 编译产物
+build/
+*.class

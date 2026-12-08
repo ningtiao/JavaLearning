@@ -1,6 +1,7 @@
 package com.example.demo;
 
 import com.example.entity.User;
+import com.example.mapper.BrokenMapper;
 import com.example.mapper.UserMapper;
 import com.example.util.MyBatisUtil;
 import org.apache.ibatis.session.SqlSession;
@@ -13,11 +14,12 @@ public class S12Pitfalls {
     public static void main(String[] args) {
         MyBatisUtil.initSchema();
 
-        MyBatisUtil.title("坑 2：Invalid bound statement —— 方法名和 XML 的 id 对不上");
+        MyBatisUtil.title("坑 2：Invalid bound statement —— 接口方法在 XML 里没有对应语句");
         try (SqlSession session = MyBatisUtil.factory().openSession()) {
-            session.selectOne("com.example.mapper.UserMapper.findByIdTypo", 1L);
+            session.getMapper(BrokenMapper.class).findById(1L);
         } catch (Exception e) {
-            System.out.println(firstLine(e.getMessage()));
+            System.out.println(e.getClass().getSimpleName() + ": "
+                    + lineContaining(e.getMessage(), "Invalid bound statement"));
             System.out.println("→ 检查三件事：namespace == 接口全限定名、方法名 == 语句 id、XML 是否被打包进 classes");
         }
 
@@ -56,6 +58,16 @@ public class S12Pitfalls {
     private static String firstLine(String s) {
         int i = s.indexOf('\n');
         return i < 0 ? s : s.substring(0, i);
+    }
+
+    /** 异常消息是多行的，挑出真正有信息量的那一行 */
+    private static String lineContaining(String message, String keyword) {
+        for (String line : String.valueOf(message).split("\n")) {
+            if (line.contains(keyword)) {
+                return line.trim();
+            }
+        }
+        return firstLine(String.valueOf(message));
     }
 
     private static String rootCause(Throwable t) {

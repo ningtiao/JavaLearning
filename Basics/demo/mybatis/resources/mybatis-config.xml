@@ -46,5 +46,7 @@
         <mapper resource="mapper/CachedUserMapper.xml"/>
         <!-- 注解版 Mapper 用 class 注册 -->
         <mapper class="com.example.mapper.UserAnnoMapper"/>
+        <!-- 故意不给它写 SQL，用来演示第 12 节的坑 2 -->
+        <mapper class="com.example.mapper.BrokenMapper"/>
     </mappers>
 </configuration>

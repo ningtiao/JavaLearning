@@ -3,7 +3,9 @@
 > MyBatis 是**半自动 ORM**：实体和结果集的映射它帮你做，SQL 自己写。
 > 和 JDBC 相比，它省掉了 `PreparedStatement`、`ResultSet`、连接关闭这些样板代码；和 Hibernate 相比，它把 SQL 的控制权留给你。
 >
-> 本文代码片段省略 import，均为讲解用的最小示例，没有在本机实际运行。
+> 本文代码片段省略 import，是讲解用的最小版本。
+> 配套可运行工程：[`demo/mybatis/`](demo/mybatis/README.md)，类名编号与本文章节号对应，
+> 默认连 H2 内存库，**不用装 MySQL**，下好 jar 就能跑（JDK 21.0.11 / MyBatis 3.5.19 实测通过）。
 
 ---
 
@@ -595,3 +597,32 @@ public PageInfo<User> page(int pageNum, int pageSize, String name) {
 - Spring Boot 下只需配 `mapper-locations` + `@MapperScan`，事务交给 `@Transactional`。
 
 下一步可以看 **MyBatis-Plus**（省掉单表 CRUD 的 XML）和 **MyBatis 插件机制**（`Interceptor` 实现分页、SQL 耗时监控、字段加密）。
+
+---
+
+## 附：配套代码
+
+[`demo/mybatis/`](demo/mybatis/README.md)，八个 main 覆盖第 3～12 节，H2 内存库，不依赖 MySQL。
+
+```bash
+cd demo/mybatis
+# 先按 README 把 6 个 jar 下到 lib/
+javac -encoding UTF-8 -cp "lib/*" -d build $(find src -name '*.java')
+java -cp "build:resources:lib/*" com.example.demo.S04Params
+```
+
+几个值得亲手跑一遍的输出（均为实测）：
+
+```
+=== #{} 占位符：参数被当成一个普通字符串 ===
+命中 0 条（注入失败，正确）
+=== ${} 拼接：SQL 结构被改写 ===
+命中 5 条（整张表被拖走）          <- 载荷是 x' or '1'='1
+
+=== 一级缓存 ===
+a == b ? true                     <- 同一会话第二次查，返回的是同一个对象
+update 之后 a == c ? false        <- 写操作清空了一级缓存
+
+=== 坑 2 ===
+BindingException: Invalid bound statement (not found): com.example.mapper.BrokenMapper.findById
+```
